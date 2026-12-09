@@ -877,6 +877,7 @@ class ChannelsPage extends HookConsumerWidget {
           bottomHeight:
               headerBottomPadding + expandedTitleHeight * (1 - frostProgress),
           bottom: const SizedBox.expand(),
+          seeThrough: true,
         ),
         body: child!,
       ),
