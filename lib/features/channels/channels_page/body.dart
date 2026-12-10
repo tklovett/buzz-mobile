@@ -486,6 +486,12 @@ class _SliverChannelsList extends HookConsumerWidget {
     }
 
     bool visible(String group, Channel channel) {
+      // Favorites and Project already narrow the list to one section, so they
+      // list every row in it, muted and old ones too, with no See all.
+      if (quickFilter == _QuickFilter.favorites ||
+          quickFilter == _QuickFilter.project) {
+        return true;
+      }
       final unread = unreadOf(channel);
       // Pins only show under All, so their rows only leave their own sections
       // there. A muted chat is hidden unless something names you in it.
@@ -729,9 +735,8 @@ class _SliverChannelsList extends HookConsumerWidget {
           : sortChannelsForList(buckets[key] ?? const <Channel>[], mode);
     }
 
-    // Under a chip a section stays expanded whatever its collapsed state and
-    // keeps its View settings and See all; Next Unread reads the rows the
-    // View shows.
+    // Under a chip a section stays expanded whatever its collapsed state;
+    // Next Unread reads the rows the chip lists.
     final chipRows = <String, List<Channel>>{};
     List<Channel> chipRowsFor(String key) => chipRows[key] ??= orderedRows(
       key,
@@ -856,7 +861,6 @@ class _SliverChannelsList extends HookConsumerWidget {
       // Unreads keeps each row in its own section and lists the rows that
       // look unread.
       _QuickFilter.unreads => chipRowsFor(key).isNotEmpty,
-      // A bucket with only hidden rows still shows, with See all.
       _QuickFilter.favorites =>
         key == 'starred' && buckets[key]?.isNotEmpty == true,
       _QuickFilter.project =>
