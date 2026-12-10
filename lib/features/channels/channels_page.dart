@@ -273,8 +273,6 @@ class ChannelsPage extends HookConsumerWidget {
     final headerBottomPadding =
         (messages ? 0.0 : _kTopSectionBottomPadding) +
         (largeMessagesTitle ? 2 * Grid.quarter : 0);
-    final quick = useValueNotifier(_QuickFilter.all);
-    final quickProject = useValueNotifier<String?>(null);
     final topSectionHeight = frostedAppBarHeight(
       context,
       titleStyle: headerTitleStyle,
@@ -330,6 +328,9 @@ class ChannelsPage extends HookConsumerWidget {
     final activeCommunityId = ref.watch(
       activeCommunityProvider.select((v) => v.unwrapPrevious().value?.id),
     );
+    // Each community starts on All: its projects and favorites are its own.
+    final quick = useValueNotifier(_QuickFilter.all, [activeCommunityId]);
+    final quickProject = useValueNotifier<String?>(null, [activeCommunityId]);
     final cachedChannels = useRef<List<Channel>?>(null);
     final lastCommunityId = useRef<String?>(null);
     if (lastCommunityId.value != activeCommunityId) {
